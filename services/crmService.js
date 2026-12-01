@@ -1,5 +1,5 @@
 const axios = require("axios");
-const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers } = require("../data/phoneNumbers");
+const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers, tpNumbers } = require("../data/phoneNumbers");
 const Snapshot = require("../models/Snapshot");
 const PROS_BASE = "https://pros.tldcrm.com/api/public/dialer/ready";
 
@@ -22,6 +22,14 @@ const HC_BASE =
 // stripped before pinging (see fetchHCBook).
 const HCBOOK_BASE =
   "https://api.nextgeninsurancesolutionsinc.com/api/vendor/ping/c4660f88-6967-496a-b93c-8052cdedd481";
+
+// TP (TOPSHELF) — entirely different vendor/API (engagecloud.ai DNC +
+// agent-stats check). POST with a JSON body and an x-api-key header,
+// unlike every other integration here which is a plain GET ping.
+const TP_BASE = "https://proxy.engagecloud.ai/utilityservice/dnc/getdncagentstats";
+const TP_API_KEY = "Zp3LdN8vRx5TgY2mHs9QcB7kWe4JaFu6OiVn1CtM";
+const TP_ORGANIZATION = "65904";
+const TP_CAMPAIGN_DID = "2542493225";
 
 async function fetchHC(entry) {
   try {
@@ -114,6 +122,60 @@ async function fetchHCBook(entry) {
     console.error("State:", entry.state);
     console.error("Status:", err.response?.status);
     console.error("Response:", err.response?.data || err.message);
+
+    return {
+      state: entry.state,
+      phone: entry.phone,
+      ready: 0,
+      active: 0,
+      reason: err.response?.data?.message || err.message,
+      cause: "",
+      hasError: true,
+    };
+  }
+}
+
+// ─── TP (TOPSHELF) ─────────────────────────────────────────────────
+
+async function fetchTP(entry) {
+  try {
+    const noCountryPhone = entry.phone.replace(/^1(\d{10})$/, "$1");
+
+    const res = await axios.post(
+      TP_BASE,
+      {
+        phoneNumber: noCountryPhone,
+        organization: TP_ORGANIZATION,
+        campaignDid: TP_CAMPAIGN_DID,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": TP_API_KEY,
+        },
+        timeout: 8000,
+      }
+    );
+
+    const data = res.data;
+
+    const dncFlags = [];
+    if (data.globalDNCStatus === "Yes") dncFlags.push("Global DNC");
+    if (data.localDNCStatus === "Yes") dncFlags.push("Local DNC");
+    if (data.blockedStatus === "Yes") dncFlags.push("Blocked");
+    if (data.blackListedStatus === "Yes") dncFlags.push("Blacklisted");
+
+    return {
+      state: entry.state,
+      phone: entry.phone,
+      ready: Number(data.availableAgents ?? 0),
+      active: 0,
+      reason: dncFlags.length ? dncFlags.join(", ") : "Clear",
+      cause: `Voice:${data.allowVoice ?? "-"} Text:${data.allowText ?? "-"}`,
+      hasError: false,
+    };
+  } catch (err) {
+    console.error("TP ERROR:", entry.phone, err.response?.data || err.message);
 
     return {
       state: entry.state,
@@ -250,6 +312,8 @@ async function fetchSystem(systemType) {
     entries = await Promise.all(phs2Numbers.map(fetchPHS2));
   } else if (systemType === "hcbook") {
     entries = await Promise.all(hcBookNumbers.map(fetchHCBook));
+  } else if (systemType === "tp") {
+    entries = await Promise.all(tpNumbers.map(fetchTP));
   } else if (systemType === "publisher") {
     return fetchPublisher();
   }
