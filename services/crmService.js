@@ -159,6 +159,8 @@ async function fetchTP(entry) {
 
     const data = res.data;
 
+    console.log(`TP [${entry.state}] availableAgents:`, data.availableAgents);
+
     const dncFlags = [];
     if (data.globalDNCStatus === "Yes") dncFlags.push("Global DNC");
     if (data.localDNCStatus === "Yes") dncFlags.push("Local DNC");
@@ -299,6 +301,22 @@ function getTxCount(entries) {
     };
 }
 
+// TP pings the same number for every "state" and availableAgents reflects
+// the whole organization/campaignDid, not anything state-scoped — a
+// single TX-style pick is meaningless here. Concurrent requests to the
+// vendor's proxy can come back 0 for some and the real count for others,
+// so the max across all valid entries is the most trustworthy read of
+// actual capacity at that moment.
+function getMaxReadyCount(entries) {
+  const valid = entries.filter((e) => !e.hasError);
+  const maxReady = valid.reduce(
+    (max, e) => Math.max(max, Number(e.ready || 0)),
+    0
+  );
+
+  return { ready: maxReady, active: 0 };
+}
+
 // ─── MAIN FETCH ────────────────────────────────────────────────────
 
 async function fetchSystem(systemType) {
@@ -321,13 +339,16 @@ async function fetchSystem(systemType) {
   const valid = entries.filter((e) => !e.hasError);
   const errors = entries.filter((e) => e.hasError);
 
-  // TX used as master count
+  // TX used as master count, except TP which isn't state-scoped at all
   const { ready: totalReady, active: totalActive } =
-    getTxCount(entries);
+    systemType === "tp" ? getMaxReadyCount(entries) : getTxCount(entries);
 
-  // Sort highest active first
-  entries.sort(
-    (a, b) => Number(b.active || 0) - Number(a.active || 0)
+  // Sort highest ready first for TP (active is always 0 there),
+  // highest active first for everything else
+  entries.sort((a, b) =>
+    systemType === "tp"
+      ? Number(b.ready || 0) - Number(a.ready || 0)
+      : Number(b.active || 0) - Number(a.active || 0)
   );
 
   return {

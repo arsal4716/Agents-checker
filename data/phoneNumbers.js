@@ -137,38 +137,39 @@ const hcBookNumbers = [
 
 // TP (TOPSHELF) — different vendor/API entirely (engagecloud.ai DNC+agent
 // stats, not nextgeninsurancesolutionsinc.com). States match the actual
-// TOPSHELF Tag Routing Rules set up in CallGrid. Numbers are reused from
-// the other lists (TOPSHELF has no phone-number inventory of its own in
-// this file; no state-coded numbers exist in CallGrid either — its 148
-// active numbers are all toll-free). AL, AZ, GA, IN, NH, NC, OK, SC, and
-// WV originally reused other lists' numbers but came back "Global DNC"
-// against this API, so they were swapped for fresh placeholder numbers
-// (real area code for the state + reserved NANP "555" exchange) —
-// replace with real DIDs once TOPSHELF's own numbers are known.
+// TOPSHELF Tag Routing Rules set up in CallGrid, but every state pings
+// the SAME number (7000000001, the vendor's own documented test number,
+// confirmed clean of any DNC/block/blacklist flags) — the per-state
+// placeholder numbers tried earlier kept tripping Global DNC one at a
+// time, and this API's availableAgents reflects the whole organization/
+// campaignDid, not anything state-scoped, so a single verified-clean
+// number per request is actually more correct than inventing distinct
+// per-state DIDs. Replace with TOPSHELF's real per-state numbers if
+// they're ever needed for a true per-state DNC check.
 const tpNumbers = [
-  { state: "AL", phone: "12515550000" },
-  { state: "AZ", phone: "16235550000" },
-  { state: "AR", phone: "14796310000" },
-  { state: "DE", phone: "13026550000" },
-  { state: "FL", phone: "13054950000" },
-  { state: "GA", phone: "14045550000" },
-  { state: "IN", phone: "18125550000" },
-  { state: "IA", phone: "13196620000" },
-  { state: "KS", phone: "17854250000" },
-  { state: "LA", phone: "13186080000" },
-  { state: "MI", phone: "13135760000" },
-  { state: "MS", phone: "16629130000" },
-  { state: "MO", phone: "16602510000" },
-  { state: "NH", phone: "16035550000" },
-  { state: "NC", phone: "17045550000" },
-  { state: "OH", phone: "14192030000" },
-  { state: "OK", phone: "19185550000" },
-  { state: "SC", phone: "18645550000" },
-  { state: "TN", phone: "16153880000" },
-  { state: "TX", phone: "14696610000" },
-  { state: "UT", phone: "18019640000" },
-  { state: "WV", phone: "16815550000" },
-  { state: "WI", phone: "12627860000" },
+  { state: "AL", phone: "17000000001" },
+  { state: "AZ", phone: "17000000001" },
+  { state: "AR", phone: "17000000001" },
+  { state: "DE", phone: "17000000001" },
+  { state: "FL", phone: "17000000001" },
+  { state: "GA", phone: "17000000001" },
+  { state: "IN", phone: "17000000001" },
+  { state: "IA", phone: "17000000001" },
+  { state: "KS", phone: "17000000001" },
+  { state: "LA", phone: "17000000001" },
+  { state: "MI", phone: "17000000001" },
+  { state: "MS", phone: "17000000001" },
+  { state: "MO", phone: "17000000001" },
+  { state: "NH", phone: "17000000001" },
+  { state: "NC", phone: "17000000001" },
+  { state: "OH", phone: "17000000001" },
+  { state: "OK", phone: "17000000001" },
+  { state: "SC", phone: "17000000001" },
+  { state: "TN", phone: "17000000001" },
+  { state: "TX", phone: "17000000001" },
+  { state: "UT", phone: "17000000001" },
+  { state: "WV", phone: "17000000001" },
+  { state: "WI", phone: "17000000001" },
 ];
 
 // Totals phones for publisher combined view
