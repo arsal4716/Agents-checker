@@ -29,7 +29,7 @@ const entrySchema = new mongoose.Schema(
 const snapshotSchema = new mongoose.Schema({
   systemType: {
     type: String,
-    enum: ["hc", "lm", "phs2new", "hcbook", "publisher"],
+    enum: ["hc", "lm", "phs2new", "hcbook", "tp", "publisher"],
     required: true,
     index: true,
   },

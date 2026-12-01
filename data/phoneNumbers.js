@@ -135,6 +135,33 @@ const hcBookNumbers = [
   { state: "UT", phone: "18019640000" },
 ];
 
+// TP (TOPSHELF) — different vendor/API entirely (engagecloud.ai DNC+agent
+// stats, not nextgeninsurancesolutionsinc.com). No TOPSHELF-specific state
+// list was provided, so this reuses the same 19-state/phone set as
+// hcNumbers as a starting point — replace with TOPSHELF's actual numbers
+// once known.
+const tpNumbers = [
+  { state: "OH", phone: "14192030000" },
+  { state: "MO", phone: "16602510000" },
+  { state: "IN", phone: "15743030000" },
+  { state: "AZ", phone: "15204060000" },
+  { state: "SC", phone: "18036650000" },
+  { state: "TX", phone: "14696610000" },
+  { state: "AL", phone: "12562950000" },
+  { state: "NE", phone: "15312190000" },
+  { state: "MS", phone: "16629130000" },
+  { state: "LA", phone: "13186080000" },
+  { state: "TN", phone: "16153880000" },
+  { state: "OK", phone: "15806700000" },
+  { state: "FL", phone: "13054950000" },
+  { state: "IA", phone: "13196620000" },
+  { state: "KS", phone: "17854250000" },
+  { state: "MI", phone: "13135760000" },
+  { state: "NC", phone: "18286870000" },
+  { state: "WI", phone: "12627860000" },
+  { state: "WY", phone: "13077540000" },
+];
+
 // Totals phones for publisher combined view
 const publisherTotals = {
   hc: "14696610000",
@@ -148,5 +175,6 @@ module.exports = {
   prosNumbers,
   phs2Numbers,
   hcBookNumbers,
+  tpNumbers,
   publisherTotals,
 };
