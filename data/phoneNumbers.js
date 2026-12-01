@@ -136,30 +136,34 @@ const hcBookNumbers = [
 ];
 
 // TP (TOPSHELF) — different vendor/API entirely (engagecloud.ai DNC+agent
-// stats, not nextgeninsurancesolutionsinc.com). No TOPSHELF-specific state
-// list was provided, so this reuses the same 19-state/phone set as
-// hcNumbers as a starting point — replace with TOPSHELF's actual numbers
-// once known.
+// stats, not nextgeninsurancesolutionsinc.com). States match the actual
+// TOPSHELF Tag Routing Rules set up in CallGrid. Numbers are reused from
+// the other lists (TOPSHELF has no phone-number inventory of its own in
+// this file) — NH and WV came only from prosNumbers.
 const tpNumbers = [
-  { state: "OH", phone: "14192030000" },
-  { state: "MO", phone: "16602510000" },
-  { state: "IN", phone: "15743030000" },
-  { state: "AZ", phone: "15204060000" },
-  { state: "SC", phone: "18036650000" },
-  { state: "TX", phone: "14696610000" },
   { state: "AL", phone: "12562950000" },
-  { state: "NE", phone: "15312190000" },
-  { state: "MS", phone: "16629130000" },
-  { state: "LA", phone: "13186080000" },
-  { state: "TN", phone: "16153880000" },
-  { state: "OK", phone: "15806700000" },
+  { state: "AZ", phone: "15204060000" },
+  { state: "AR", phone: "14796310000" },
+  { state: "DE", phone: "13026550000" },
   { state: "FL", phone: "13054950000" },
+  { state: "GA", phone: "17702220000" },
+  { state: "IN", phone: "15743030000" },
   { state: "IA", phone: "13196620000" },
   { state: "KS", phone: "17854250000" },
+  { state: "LA", phone: "13186080000" },
   { state: "MI", phone: "13135760000" },
+  { state: "MS", phone: "16629130000" },
+  { state: "MO", phone: "16602510000" },
+  { state: "NH", phone: "16038820000" },
   { state: "NC", phone: "18286870000" },
+  { state: "OH", phone: "14192030000" },
+  { state: "OK", phone: "15806700000" },
+  { state: "SC", phone: "18036650000" },
+  { state: "TN", phone: "16153880000" },
+  { state: "TX", phone: "14696610000" },
+  { state: "UT", phone: "18019640000" },
+  { state: "WV", phone: "13042520000" },
   { state: "WI", phone: "12627860000" },
-  { state: "WY", phone: "13077540000" },
 ];
 
 // Totals phones for publisher combined view
