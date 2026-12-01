@@ -1,3 +1,5 @@
+import { useState, Fragment } from "react";
+
 function formatTime(check) {
   if (check.checkedAtEST) return check.checkedAtEST;
   if (!check.checkedAt) return "—";
@@ -24,11 +26,69 @@ function TrendBadge({ value }) {
   return <span className={`font-display font-medium ${color}`}>{value}</span>;
 }
 
+function CheckDetailRows({ entries, colSpan, isTP }) {
+  if (!entries?.length) {
+    return (
+      <tr className="bg-surface-hover/40">
+        <td colSpan={colSpan} className="px-4 py-3 text-xs text-gray-500">
+          No per-state detail stored for this check.
+        </td>
+      </tr>
+    );
+  }
+
+  return (
+    <tr className="bg-surface-hover/40">
+      <td colSpan={colSpan} className="p-0">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="border-b border-surface-border/50">
+              <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">State</th>
+              <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Phone</th>
+              <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">
+                {isTP ? "Agents Available" : "Ready"}
+              </th>
+              {!isTP && (
+                <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Active</th>
+              )}
+              <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Reason</th>
+              <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Cause</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((e, i) => (
+              <tr key={`${e.state}-${i}`} className="border-b border-surface-border/30">
+                <td className="px-4 py-2 font-semibold text-white">{e.state}</td>
+                <td className="px-4 py-2 text-gray-400 font-display">{e.phone}</td>
+                <td className="px-4 py-2 text-right">
+                  <TrendBadge value={e.ready} />
+                </td>
+                {!isTP && (
+                  <td className="px-4 py-2 text-right">
+                    <TrendBadge value={e.active} />
+                  </td>
+                )}
+                <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.reason || "—"}</td>
+                <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.cause || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  );
+}
+
 export default function RecentChecksTable({
   checks = [],
   loading,
   stateFilter,
+  systemType,
 }) {
+  const [expandedId, setExpandedId] = useState(null);
+  const isTP = systemType === "tp";
+  const expandable = !stateFilter;
+
   if (loading) {
     return (
       <div className="card overflow-hidden">
@@ -62,6 +122,8 @@ export default function RecentChecksTable({
     );
   }
 
+  const colCount = 3 + (expandable ? 2 : 0);
+
   return (
     <div className="card overflow-hidden">
       <div className="p-4 border-b border-surface-border flex items-center justify-between flex-wrap gap-2">
@@ -72,6 +134,11 @@ export default function RecentChecksTable({
           {stateFilter && (
             <span className="text-xs bg-accent-green/15 text-accent-green border border-accent-green/30 px-2 py-0.5 rounded font-display">
               {stateFilter}
+            </span>
+          )}
+          {expandable && (
+            <span className="text-xs text-gray-600">
+              click a row for the per-state breakdown
             </span>
           )}
         </div>
@@ -105,40 +172,56 @@ export default function RecentChecksTable({
             </tr>
           </thead>
           <tbody>
-            {checks.map((check) => (
-              <tr
-                key={check._id}
-                className="border-b border-surface-border/50 hover:bg-surface-hover transition-colors"
-              >
-                <td className="px-4 py-3 text-gray-300 font-display text-xs">
-                  {formatTime(check)}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <TrendBadge value={check.totalReady} />
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <TrendBadge value={check.totalActive} />
-                </td>
-                {!stateFilter && (
-                  <>
-                    <td className="px-4 py-3 text-right text-gray-400 font-display text-xs">
-                      {check.meta?.successCount ?? "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {check.meta?.errorCount > 0 ? (
-                        <span className="text-accent-red font-display text-xs">
-                          {check.meta.errorCount}
-                        </span>
-                      ) : (
-                        <span className="text-gray-600 font-display text-xs">
-                          0
+            {checks.map((check) => {
+              const isExpanded = expandedId === check._id;
+
+              return (
+                <Fragment key={check._id}>
+                  <tr
+                    onClick={expandable ? () => setExpandedId(isExpanded ? null : check._id) : undefined}
+                    className={`border-b border-surface-border/50 transition-colors ${
+                      expandable ? "cursor-pointer hover:bg-surface-hover" : ""
+                    } ${isExpanded ? "bg-surface-hover" : ""}`}
+                  >
+                    <td className="px-4 py-3 text-gray-300 font-display text-xs">
+                      {expandable && (
+                        <span className="inline-block w-3 text-gray-600">
+                          {isExpanded ? "▾" : "▸"}
                         </span>
                       )}
+                      {formatTime(check)}
                     </td>
-                  </>
-                )}
-              </tr>
-            ))}
+                    <td className="px-4 py-3 text-right">
+                      <TrendBadge value={check.totalReady} />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <TrendBadge value={check.totalActive} />
+                    </td>
+                    {!stateFilter && (
+                      <>
+                        <td className="px-4 py-3 text-right text-gray-400 font-display text-xs">
+                          {check.meta?.successCount ?? "—"}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {check.meta?.errorCount > 0 ? (
+                            <span className="text-accent-red font-display text-xs">
+                              {check.meta.errorCount}
+                            </span>
+                          ) : (
+                            <span className="text-gray-600 font-display text-xs">
+                              0
+                            </span>
+                          )}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                  {isExpanded && (
+                    <CheckDetailRows entries={check.entries} colSpan={colCount} isTP={isTP} />
+                  )}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
