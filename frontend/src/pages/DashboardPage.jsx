@@ -33,6 +33,11 @@ export default function DashboardPage() {
   const [systemType, setSystemType] = useState("hc");
   const [stateFilter, setStateFilter] = useState("TX");
 
+  // Topshelf isn't state-scoped (every "state" pings the same number),
+  // so filtering its history/hourly averages by TX is meaningless —
+  // use the aggregate (whole-snapshot) view instead.
+  const historyStateFilter = systemType === "tp" ? "" : stateFilter;
+
   const [snapshot, setSnapshot] = useState(null);
   const [recentChecks, setRecentChecks] = useState([]);
   const [hourlyAverages, setHourlyAverages] = useState([]);
@@ -100,12 +105,12 @@ export default function DashboardPage() {
     setRecentChecks([]);
     setHourlyAverages([]);
 
-    loadAll(systemType, stateFilter);
-    loadHourly(systemType, hourlyDays, stateFilter);
+    loadAll(systemType, historyStateFilter);
+    loadHourly(systemType, hourlyDays, historyStateFilter);
   }, [systemType, stateFilter]);
 
   useEffect(() => {
-    loadHourly(systemType, hourlyDays, stateFilter);
+    loadHourly(systemType, hourlyDays, historyStateFilter);
   }, [hourlyDays]);
 
   useEffect(() => {
@@ -115,8 +120,8 @@ export default function DashboardPage() {
     clearInterval(countdownRef.current);
 
     timerRef.current = setInterval(() => {
-      loadAll(systemType, stateFilter, true);
-      loadHourly(systemType, hourlyDays, stateFilter);
+      loadAll(systemType, historyStateFilter, true);
+      loadHourly(systemType, hourlyDays, historyStateFilter);
 
       setAutoRefreshSecs(AUTO_REFRESH_INTERVAL);
     }, AUTO_REFRESH_INTERVAL * 1000);
@@ -141,8 +146,8 @@ export default function DashboardPage() {
       setSnapshot(res.data);
 
       const [recentRes, hourlyRes] = await Promise.all([
-        getRecent(systemType, 20, stateFilter),
-        getHourlyAverages(systemType, hourlyDays, stateFilter),
+        getRecent(systemType, 20, historyStateFilter),
+        getHourlyAverages(systemType, hourlyDays, historyStateFilter),
       ]);
 
       setRecentChecks(recentRes.data || []);
@@ -237,13 +242,14 @@ export default function DashboardPage() {
         <BreakdownTable
           entries={snapshot?.entries || []}
           loading={loadingSnapshot}
+          systemType={systemType}
         />
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           <RecentChecksTable
             checks={recentChecks}
             loading={loadingRecent}
-            stateFilter={stateFilter}
+            stateFilter={historyStateFilter}
           />
 
           <HourlyAveragesTable
@@ -251,7 +257,7 @@ export default function DashboardPage() {
             loading={loadingHourly}
             days={hourlyDays}
             onDaysChange={setHourlyDays}
-            stateFilter={stateFilter}
+            stateFilter={historyStateFilter}
           />
         </div>
       </main>
