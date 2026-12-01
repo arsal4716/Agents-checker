@@ -147,7 +147,7 @@ const hcBookNumbers = [
 // replace with real DIDs once TOPSHELF's own numbers are known.
 const tpNumbers = [
   { state: "AL", phone: "12515550000" },
-  { state: "AZ", phone: "16025550000" },
+  { state: "AZ", phone: "16235550000" },
   { state: "AR", phone: "14796310000" },
   { state: "DE", phone: "13026550000" },
   { state: "FL", phone: "13054950000" },
