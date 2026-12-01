@@ -139,30 +139,35 @@ const hcBookNumbers = [
 // stats, not nextgeninsurancesolutionsinc.com). States match the actual
 // TOPSHELF Tag Routing Rules set up in CallGrid. Numbers are reused from
 // the other lists (TOPSHELF has no phone-number inventory of its own in
-// this file) — NH and WV came only from prosNumbers.
+// this file; no state-coded numbers exist in CallGrid either — its 148
+// active numbers are all toll-free). AL, AZ, GA, IN, NH, NC, OK, SC, and
+// WV originally reused other lists' numbers but came back "Global DNC"
+// against this API, so they were swapped for fresh placeholder numbers
+// (real area code for the state + reserved NANP "555" exchange) —
+// replace with real DIDs once TOPSHELF's own numbers are known.
 const tpNumbers = [
-  { state: "AL", phone: "12562950000" },
-  { state: "AZ", phone: "15204060000" },
+  { state: "AL", phone: "12515550000" },
+  { state: "AZ", phone: "16025550000" },
   { state: "AR", phone: "14796310000" },
   { state: "DE", phone: "13026550000" },
   { state: "FL", phone: "13054950000" },
-  { state: "GA", phone: "17702220000" },
-  { state: "IN", phone: "15743030000" },
+  { state: "GA", phone: "14045550000" },
+  { state: "IN", phone: "18125550000" },
   { state: "IA", phone: "13196620000" },
   { state: "KS", phone: "17854250000" },
   { state: "LA", phone: "13186080000" },
   { state: "MI", phone: "13135760000" },
   { state: "MS", phone: "16629130000" },
   { state: "MO", phone: "16602510000" },
-  { state: "NH", phone: "16038820000" },
-  { state: "NC", phone: "18286870000" },
+  { state: "NH", phone: "16035550000" },
+  { state: "NC", phone: "17045550000" },
   { state: "OH", phone: "14192030000" },
-  { state: "OK", phone: "15806700000" },
-  { state: "SC", phone: "18036650000" },
+  { state: "OK", phone: "19185550000" },
+  { state: "SC", phone: "18645550000" },
   { state: "TN", phone: "16153880000" },
   { state: "TX", phone: "14696610000" },
   { state: "UT", phone: "18019640000" },
-  { state: "WV", phone: "13042520000" },
+  { state: "WV", phone: "16815550000" },
   { state: "WI", phone: "12627860000" },
 ];
 
