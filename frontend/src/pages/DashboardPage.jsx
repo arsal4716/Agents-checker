@@ -250,6 +250,7 @@ export default function DashboardPage() {
             checks={recentChecks}
             loading={loadingRecent}
             stateFilter={historyStateFilter}
+            systemType={systemType}
           />
 
           <HourlyAveragesTable

@@ -92,7 +92,7 @@ const getRecent = async (req, res) => {
     const snapshots = await Snapshot.find({ systemType: type })
       .sort({ checkedAt: -1 })
       .limit(limit)
-      .select("systemType checkedAt totalReady totalActive meta");
+      .select("systemType checkedAt totalReady totalActive meta entries");
 
     const formatted = snapshots.map((s) => {
       const obj = s.toObject();
