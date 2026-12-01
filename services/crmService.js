@@ -27,7 +27,7 @@ const HCBOOK_BASE =
 // agent-stats check). POST with a JSON body and an x-api-key header,
 // unlike every other integration here which is a plain GET ping.
 const TP_BASE = "https://proxy.engagecloud.ai/utilityservice/dnc/getdncagentstats";
-const TP_API_KEY = "Zp3LdN8vRx5TgY2mHs9QcB7kWe4JaFu6OiVn1CtM";
+const TP_API_KEY = process.env.TP_API_KEY;
 const TP_ORGANIZATION = "65904";
 const TP_CAMPAIGN_DID = "2542493225";
 
