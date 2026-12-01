@@ -18,7 +18,7 @@ import {
 const SYSTEMS = [
   { value: "hc", label: "Health Connect" },
   { value: "hcbook", label: "HC-Book" },
-  { value: "tp", label: "TP" },
+  { value: "tp", label: "Topshelf" },
   { value: "lm", label: "Lead Market 360" },
   { value: "phs2new", label: "LM-Medicare" },
   { value: "phs2", label: "PHS-2 (Temporary)" },
