@@ -135,41 +135,30 @@ const hcBookNumbers = [
   { state: "UT", phone: "18019640000" },
 ];
 
-// TP (TOPSHELF) — different vendor/API entirely (engagecloud.ai DNC+agent
-// stats, not nextgeninsurancesolutionsinc.com). States match the actual
-// TOPSHELF Tag Routing Rules set up in CallGrid, but every state pings
-// the SAME number (7000000001, the vendor's own documented test number,
-// confirmed clean of any DNC/block/blacklist flags) — the per-state
-// placeholder numbers tried earlier kept tripping Global DNC one at a
-// time, and this API's availableAgents reflects the whole organization/
-// campaignDid, not anything state-scoped, so a single verified-clean
-// number per request is actually more correct than inventing distinct
-// per-state DIDs. Replace with TOPSHELF's real per-state numbers if
-// they're ever needed for a true per-state DNC check.
-const tpNumbers = [
-  { state: "AL", phone: "17000000001" },
-  { state: "AZ", phone: "17000000001" },
-  { state: "AR", phone: "17000000001" },
-  { state: "DE", phone: "17000000001" },
-  { state: "FL", phone: "17000000001" },
-  { state: "GA", phone: "17000000001" },
-  { state: "IN", phone: "17000000001" },
-  { state: "IA", phone: "17000000001" },
-  { state: "KS", phone: "17000000001" },
-  { state: "LA", phone: "17000000001" },
-  { state: "MI", phone: "17000000001" },
-  { state: "MS", phone: "17000000001" },
-  { state: "MO", phone: "17000000001" },
-  { state: "NH", phone: "17000000001" },
-  { state: "NC", phone: "17000000001" },
-  { state: "OH", phone: "17000000001" },
-  { state: "OK", phone: "17000000001" },
-  { state: "SC", phone: "17000000001" },
-  { state: "TN", phone: "17000000001" },
-  { state: "TX", phone: "17000000001" },
-  { state: "UT", phone: "17000000001" },
-  { state: "WV", phone: "17000000001" },
-  { state: "WI", phone: "17000000001" },
+// HCII — same vendor as Health Connect/HC-Book (nextgeninsurancesolutionsinc.com),
+// different ping id/campaign. No specific state list was given, so this
+// reuses the same 19-state/phone set as hcNumbers as a starting point —
+// replace with HCII's actual numbers once known.
+const hciiNumbers = [
+  { state: "OH", phone: "14192030000" },
+  { state: "MO", phone: "16602510000" },
+  { state: "IN", phone: "15743030000" },
+  { state: "AZ", phone: "15204060000" },
+  { state: "SC", phone: "18036650000" },
+  { state: "TX", phone: "14696610000" },
+  { state: "AL", phone: "12562950000" },
+  { state: "NE", phone: "15312190000" },
+  { state: "MS", phone: "16629130000" },
+  { state: "LA", phone: "13186080000" },
+  { state: "TN", phone: "16153880000" },
+  { state: "OK", phone: "15806700000" },
+  { state: "FL", phone: "13054950000" },
+  { state: "IA", phone: "13196620000" },
+  { state: "KS", phone: "17854250000" },
+  { state: "MI", phone: "13135760000" },
+  { state: "NC", phone: "18286870000" },
+  { state: "WI", phone: "12627860000" },
+  { state: "WY", phone: "13077540000" },
 ];
 
 // Totals phones for publisher combined view
@@ -185,6 +174,6 @@ module.exports = {
   prosNumbers,
   phs2Numbers,
   hcBookNumbers,
-  tpNumbers,
+  hciiNumbers,
   publisherTotals,
 };

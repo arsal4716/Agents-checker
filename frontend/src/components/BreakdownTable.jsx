@@ -7,8 +7,7 @@ function ReadyBadge({ value }) {
   return <span className={`font-display text-sm font-medium ${color}`}>{num}</span>;
 }
 
-export default function BreakdownTable({ entries = [], loading, systemType }) {
-  const isTP = systemType === "tp";
+export default function BreakdownTable({ entries = [], loading }) {
   if (loading) {
     return (
       <div className="card overflow-hidden">
@@ -50,12 +49,8 @@ export default function BreakdownTable({ entries = [], loading, systemType }) {
               <th className="text-left px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">#</th>
               <th className="text-left px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">State</th>
               <th className="text-left px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">Phone</th>
-              <th className="text-right px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">
-                {isTP ? "Agents Available" : "Ready"}
-              </th>
-              {!isTP && (
-                <th className="text-right px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">Active</th>
-              )}
+              <th className="text-right px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">Ready</th>
+              <th className="text-right px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">Active</th>
               {showAgents && (
                 <>
                   <th className="text-right px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display" title="Company-wide total agents at time of ping">Total</th>
@@ -84,11 +79,9 @@ export default function BreakdownTable({ entries = [], loading, systemType }) {
                 <td className="px-4 py-3 text-right">
                   <ReadyBadge value={row.ready} />
                 </td>
-                {!isTP && (
-                  <td className="px-4 py-3 text-right">
-                    <ReadyBadge value={row.active} />
-                  </td>
-                )}
+                <td className="px-4 py-3 text-right">
+                  <ReadyBadge value={row.active} />
+                </td>
                 {showAgents && (
                   <>
                     <td className="px-4 py-3 text-right font-display text-xs text-white">{row.agents?.total ?? "—"}</td>
