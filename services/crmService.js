@@ -1,5 +1,5 @@
 const axios = require("axios");
-const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers, tpNumbers } = require("../data/phoneNumbers");
+const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers, hciiNumbers } = require("../data/phoneNumbers");
 const Snapshot = require("../models/Snapshot");
 const PROS_BASE = "https://pros.tldcrm.com/api/public/dialer/ready";
 
@@ -23,13 +23,9 @@ const HC_BASE =
 const HCBOOK_BASE =
   "https://api.nextgeninsurancesolutionsinc.com/api/vendor/ping/c4660f88-6967-496a-b93c-8052cdedd481";
 
-// TP (TOPSHELF) — entirely different vendor/API (engagecloud.ai DNC +
-// agent-stats check). POST with a JSON body and an x-api-key header,
-// unlike every other integration here which is a plain GET ping.
-const TP_BASE = "https://proxy.engagecloud.ai/utilityservice/dnc/getdncagentstats";
-const TP_API_KEY = process.env.TP_API_KEY;
-const TP_ORGANIZATION = "65904";
-const TP_CAMPAIGN_DID = "2542493225";
+// HCII — same vendor as Health Connect/HC-Book, different ping id/campaign.
+const HCII_BASE =
+  "https://api.nextgeninsurancesolutionsinc.com/api/vendor/ping/8a50be95-5c42-4985-a6fe-e39026feae02";
 
 async function fetchHC(entry) {
   try {
@@ -135,49 +131,43 @@ async function fetchHCBook(entry) {
   }
 }
 
-// ─── TP (TOPSHELF) ─────────────────────────────────────────────────
+// ─── HCII ──────────────────────────────────────────────────────────
 
-async function fetchTP(entry) {
+async function fetchHCII(entry) {
   try {
-    const noCountryPhone = entry.phone.replace(/^1(\d{10})$/, "$1");
-
-    const res = await axios.post(
-      TP_BASE,
-      {
-        phoneNumber: noCountryPhone,
-        organization: TP_ORGANIZATION,
-        campaignDid: TP_CAMPAIGN_DID,
-      },
-      {
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": TP_API_KEY,
-        },
-        timeout: 8000,
-      }
-    );
+    const res = await axios.get(`${HCII_BASE}/${entry.phone}`, {
+      timeout: 8000,
+    });
 
     const data = res.data;
 
-    console.log(`TP [${entry.state}] availableAgents:`, data.availableAgents);
-
-    const dncFlags = [];
-    if (data.globalDNCStatus === "Yes") dncFlags.push("Global DNC");
-    if (data.localDNCStatus === "Yes") dncFlags.push("Local DNC");
-    if (data.blockedStatus === "Yes") dncFlags.push("Blocked");
-    if (data.blackListedStatus === "Yes") dncFlags.push("Blacklisted");
-
     return {
-      state: entry.state,
+      state: data.state || entry.state,
       phone: entry.phone,
-      ready: Number(data.availableAgents ?? 0),
-      active: 0,
-      reason: dncFlags.length ? dncFlags.join(", ") : "Clear",
-      cause: `Voice:${data.allowVoice ?? "-"} Text:${data.allowText ?? "-"}`,
+      ready: Number(
+        data.state_available_now ??
+        data.agents?.state_available ??
+        data.ready ??
+        0
+      ),
+      active: Number(
+        data.state_licensed ??
+        data.agents?.state_licensed ??
+        0
+      ),
+      reason: data.message || "",
+      cause: data.vendor || "",
       hasError: false,
+      agents: {
+        total: Number(data.agents?.total ?? 0),
+        available: Number(data.agents?.available ?? 0),
+      },
     };
   } catch (err) {
-    console.error("TP ERROR:", entry.phone, err.response?.data || err.message);
+    console.error("HCII ERROR");
+    console.error("State:", entry.state);
+    console.error("Status:", err.response?.status);
+    console.error("Response:", err.response?.data || err.message);
 
     return {
       state: entry.state,
@@ -301,22 +291,6 @@ function getTxCount(entries) {
     };
 }
 
-// TP pings the same number for every "state" and availableAgents reflects
-// the whole organization/campaignDid, not anything state-scoped — a
-// single TX-style pick is meaningless here. Concurrent requests to the
-// vendor's proxy can come back 0 for some and the real count for others,
-// so the max across all valid entries is the most trustworthy read of
-// actual capacity at that moment.
-function getMaxReadyCount(entries) {
-  const valid = entries.filter((e) => !e.hasError);
-  const maxReady = valid.reduce(
-    (max, e) => Math.max(max, Number(e.ready || 0)),
-    0
-  );
-
-  return { ready: maxReady, active: 0 };
-}
-
 // ─── MAIN FETCH ────────────────────────────────────────────────────
 
 async function fetchSystem(systemType) {
@@ -330,8 +304,8 @@ async function fetchSystem(systemType) {
     entries = await Promise.all(phs2Numbers.map(fetchPHS2));
   } else if (systemType === "hcbook") {
     entries = await Promise.all(hcBookNumbers.map(fetchHCBook));
-  } else if (systemType === "tp") {
-    entries = await Promise.all(tpNumbers.map(fetchTP));
+  } else if (systemType === "hcii") {
+    entries = await Promise.all(hciiNumbers.map(fetchHCII));
   } else if (systemType === "publisher") {
     return fetchPublisher();
   }
@@ -339,16 +313,13 @@ async function fetchSystem(systemType) {
   const valid = entries.filter((e) => !e.hasError);
   const errors = entries.filter((e) => e.hasError);
 
-  // TX used as master count, except TP which isn't state-scoped at all
+  // TX used as master count
   const { ready: totalReady, active: totalActive } =
-    systemType === "tp" ? getMaxReadyCount(entries) : getTxCount(entries);
+    getTxCount(entries);
 
-  // Sort highest ready first for TP (active is always 0 there),
-  // highest active first for everything else
-  entries.sort((a, b) =>
-    systemType === "tp"
-      ? Number(b.ready || 0) - Number(a.ready || 0)
-      : Number(b.active || 0) - Number(a.active || 0)
+  // Sort highest active first
+  entries.sort(
+    (a, b) => Number(b.active || 0) - Number(a.active || 0)
   );
 
   return {

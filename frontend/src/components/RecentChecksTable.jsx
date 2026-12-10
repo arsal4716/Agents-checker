@@ -26,7 +26,7 @@ function TrendBadge({ value }) {
   return <span className={`font-display font-medium ${color}`}>{value}</span>;
 }
 
-function CheckDetailRows({ entries, colSpan, isTP }) {
+function CheckDetailRows({ entries, colSpan }) {
   if (!entries?.length) {
     return (
       <tr className="bg-surface-hover/40">
@@ -45,12 +45,8 @@ function CheckDetailRows({ entries, colSpan, isTP }) {
             <tr className="border-b border-surface-border/50">
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">State</th>
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Phone</th>
-              <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">
-                {isTP ? "Agents Available" : "Ready"}
-              </th>
-              {!isTP && (
-                <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Active</th>
-              )}
+              <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Ready</th>
+              <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Active</th>
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Reason</th>
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Cause</th>
             </tr>
@@ -63,11 +59,9 @@ function CheckDetailRows({ entries, colSpan, isTP }) {
                 <td className="px-4 py-2 text-right">
                   <TrendBadge value={e.ready} />
                 </td>
-                {!isTP && (
-                  <td className="px-4 py-2 text-right">
-                    <TrendBadge value={e.active} />
-                  </td>
-                )}
+                <td className="px-4 py-2 text-right">
+                  <TrendBadge value={e.active} />
+                </td>
                 <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.reason || "—"}</td>
                 <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.cause || "—"}</td>
               </tr>
@@ -83,10 +77,8 @@ export default function RecentChecksTable({
   checks = [],
   loading,
   stateFilter,
-  systemType,
 }) {
   const [expandedId, setExpandedId] = useState(null);
-  const isTP = systemType === "tp";
   const expandable = !stateFilter;
 
   if (loading) {
@@ -217,7 +209,7 @@ export default function RecentChecksTable({
                     )}
                   </tr>
                   {isExpanded && (
-                    <CheckDetailRows entries={check.entries} colSpan={colCount} isTP={isTP} />
+                    <CheckDetailRows entries={check.entries} colSpan={colCount} />
                   )}
                 </Fragment>
               );
