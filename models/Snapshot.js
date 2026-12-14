@@ -21,6 +21,10 @@ const entrySchema = new mongoose.Schema(
     reason: { type: String, default: "" },
     cause: { type: String, default: "" },
     hasError: { type: Boolean, default: false },
+    // true when the HC-family vendor's own response flagged this number
+    // as PHS-suppressed (phs_suppressed) — the agent should hang up and
+    // add it to DNC.
+    phsSuppressed: { type: Boolean, default: false },
     agents: { type: agentsBreakdownSchema, default: () => ({}) },
   },
   { _id: false }
