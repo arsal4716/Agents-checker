@@ -32,7 +32,8 @@ const HCII_BASE =
 // here uses. Response is just { "Available Agent": N } — no DNC/
 // suppression fields at all.
 const TS_BASE = "https://proxy.engagecloud.ai/utilityservice/vendor/agentavailability";
-const TS_CAMPAIGN_DID = "2542499078";
+const TS_CAMPAIGN_DID = 2542499078; // must be a JSON number, not a string — sending it quoted 400s with "Failed to read request"
+const TS_API_KEY = process.env.TS_API_KEY;
 
 async function fetchHC(entry) {
   try {
@@ -197,7 +198,13 @@ async function fetchTS(entry) {
     const res = await axios.post(
       TS_BASE,
       { phoneNumber: noCountryPhone, campaignDid: TS_CAMPAIGN_DID },
-      { timeout: 8000 }
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": TS_API_KEY,
+        },
+        timeout: 8000,
+      }
     );
 
     const data = res.data;
