@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useNavigate } from "react-router-dom";
 
 import Navbar from "../components/Navbar.jsx";
 import SummaryCards from "../components/SummaryCards.jsx";
@@ -22,14 +21,12 @@ const SYSTEMS = [
   { value: "ts", label: "Topshelf" },
   { value: "lm", label: "Lead Market 360" },
   { value: "phs2new", label: "LM-Medicare" },
-  { value: "phs2", label: "PHS-2 (Temporary)" },
   { value: "publisher", label: "Publisher Combined" },
 ];
 
 const AUTO_REFRESH_INTERVAL = 60;
 
 export default function DashboardPage() {
-  const navigate = useNavigate();
 
   const [systemType, setSystemType] = useState("hc");
   const [stateFilter, setStateFilter] = useState("TX");
@@ -204,14 +201,7 @@ export default function DashboardPage() {
           {SYSTEMS.map((sys) => (
             <button
               key={sys.value}
-              onClick={() => {
-                if (sys.value === "phs2") {
-                  navigate("/dashboard/temporary");
-                  return;
-                }
-
-                setSystemType(sys.value);
-              }}
+              onClick={() => setSystemType(sys.value)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 systemType === sys.value
                   ? "bg-accent-green text-surface font-semibold"

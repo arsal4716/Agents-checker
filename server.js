@@ -10,7 +10,6 @@ const authRoutes = require("./routes/auth");
 const statsRoutes = require("./routes/stats");
 const publicPublisherRoutes = require("./routes/publicPublisher");
 const { startCronJob } = require("./jobs/cronJob");
-const bulkRoute = require("./routes/phs2BulkStatus");
 const wwAgentAvailabilityRoute = require("./routes/wwAgentAvailability");
 
 const app = express();
@@ -47,7 +46,6 @@ app.use(session({
 app.use("/api/auth", authRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/public/publisher", publicPublisherRoutes);
-app.use("/api/phs2-bulk-status", bulkRoute);
 app.use("/api/ww-agent-availability", wwAgentAvailabilityRoute);
 app.get("/api/health", (req, res) =>
   res.json({ status: "ok", timestamp: new Date() })
