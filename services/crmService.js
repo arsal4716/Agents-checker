@@ -1,5 +1,5 @@
 const axios = require("axios");
-const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers, hciiNumbers } = require("../data/phoneNumbers");
+const { hcNumbers, lmNumbers, prosNumbers, phs2Numbers, hcBookNumbers, hciiNumbers, tsNumbers } = require("../data/phoneNumbers");
 const Snapshot = require("../models/Snapshot");
 const PROS_BASE = "https://pros.tldcrm.com/api/public/dialer/ready";
 
@@ -26,6 +26,13 @@ const HCBOOK_BASE =
 // HCII — same vendor as Health Connect/HC-Book, different ping id/campaign.
 const HCII_BASE =
   "https://api.nextgeninsurancesolutionsinc.com/api/vendor/ping/8a50be95-5c42-4985-a6fe-e39026feae02";
+
+// TopShelf (TS) — entirely different vendor/API (engagecloud.ai), POST
+// with a JSON body, unlike the GET-ping style every other integration
+// here uses. Response is just { "Available Agent": N } — no DNC/
+// suppression fields at all.
+const TS_BASE = "https://proxy.engagecloud.ai/utilityservice/vendor/agentavailability";
+const TS_CAMPAIGN_DID = "2542499078";
 
 async function fetchHC(entry) {
   try {
@@ -57,10 +64,6 @@ async function fetchHC(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
-      // phs_suppressed = true means this number is on HC's own PHS
-      // suppression list: an agent who gets this on a live call should
-      // hang up and add the number to DNC.
-      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),
@@ -112,7 +115,6 @@ async function fetchHCBook(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
-      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),
@@ -163,7 +165,6 @@ async function fetchHCII(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
-      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),
@@ -174,6 +175,44 @@ async function fetchHCII(entry) {
     console.error("State:", entry.state);
     console.error("Status:", err.response?.status);
     console.error("Response:", err.response?.data || err.message);
+
+    return {
+      state: entry.state,
+      phone: entry.phone,
+      ready: 0,
+      active: 0,
+      reason: err.response?.data?.message || err.message,
+      cause: "",
+      hasError: true,
+    };
+  }
+}
+
+// ─── TopShelf (TS) ─────────────────────────────────────────────────
+
+async function fetchTS(entry) {
+  try {
+    const noCountryPhone = entry.phone.replace(/^1(\d{10})$/, "$1");
+
+    const res = await axios.post(
+      TS_BASE,
+      { phoneNumber: noCountryPhone, campaignDid: TS_CAMPAIGN_DID },
+      { timeout: 8000 }
+    );
+
+    const data = res.data;
+
+    return {
+      state: entry.state,
+      phone: entry.phone,
+      ready: Number(data["Available Agent"] ?? 0),
+      active: 0,
+      reason: "",
+      cause: "",
+      hasError: false,
+    };
+  } catch (err) {
+    console.error("TS ERROR:", entry.phone, err.response?.data || err.message);
 
     return {
       state: entry.state,
@@ -312,6 +351,8 @@ async function fetchSystem(systemType) {
     entries = await Promise.all(hcBookNumbers.map(fetchHCBook));
   } else if (systemType === "hcii") {
     entries = await Promise.all(hciiNumbers.map(fetchHCII));
+  } else if (systemType === "ts") {
+    entries = await Promise.all(tsNumbers.map(fetchTS));
   } else if (systemType === "publisher") {
     return fetchPublisher();
   }

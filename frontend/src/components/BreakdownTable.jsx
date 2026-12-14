@@ -7,17 +7,6 @@ function ReadyBadge({ value }) {
   return <span className={`font-display text-sm font-medium ${color}`}>{num}</span>;
 }
 
-function PhsBadge({ suppressed }) {
-  if (suppressed) {
-    return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-accent-red/15 border border-accent-red/40 text-accent-red font-display text-xs font-semibold">
-        SCRUB — hang up &amp; DNC
-      </span>
-    );
-  }
-  return <span className="text-gray-600 text-xs">Clear</span>;
-}
-
 export default function BreakdownTable({ entries = [], loading }) {
   if (loading) {
     return (
@@ -46,7 +35,6 @@ export default function BreakdownTable({ entries = [], loading }) {
 
   const showReasonCause = entries.some((e) => e.reason || e.cause);
   const showAgents = entries.some((e) => e.agents && Object.keys(e.agents).length > 0);
-  const showPhs = entries.some((e) => e.phsSuppressed !== undefined);
 
   return (
     <div className="card overflow-hidden">
@@ -75,18 +63,13 @@ export default function BreakdownTable({ entries = [], loading }) {
                   <th className="text-left px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">Cause</th>
                 </>
               )}
-              {showPhs && (
-                <th className="text-left px-4 py-3 text-xs text-gray-500 uppercase tracking-wider font-display">PHS Scrub</th>
-              )}
             </tr>
           </thead>
           <tbody>
             {entries.map((row, i) => (
               <tr
                 key={`${row.state}-${i}`}
-                className={`border-b border-surface-border/50 hover:bg-surface-hover transition-colors ${
-                  row.phsSuppressed ? "bg-accent-red/5" : ""
-                }`}
+                className="border-b border-surface-border/50 hover:bg-surface-hover transition-colors"
               >
                 <td className="px-4 py-3 text-gray-600 font-display text-xs">{i + 1}</td>
                 <td className="px-4 py-3">
@@ -110,11 +93,6 @@ export default function BreakdownTable({ entries = [], loading }) {
                     <td className="px-4 py-3 text-gray-400 text-xs max-w-[120px] truncate">{row.reason || "—"}</td>
                     <td className="px-4 py-3 text-gray-400 text-xs max-w-[120px] truncate">{row.cause || "—"}</td>
                   </>
-                )}
-                {showPhs && (
-                  <td className="px-4 py-3">
-                    <PhsBadge suppressed={row.phsSuppressed} />
-                  </td>
                 )}
               </tr>
             ))}
