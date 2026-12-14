@@ -57,6 +57,10 @@ async function fetchHC(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
+      // phs_suppressed = true means this number is on HC's own PHS
+      // suppression list: an agent who gets this on a live call should
+      // hang up and add the number to DNC.
+      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),
@@ -108,6 +112,7 @@ async function fetchHCBook(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
+      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),
@@ -158,6 +163,7 @@ async function fetchHCII(entry) {
       reason: data.message || "",
       cause: data.vendor || "",
       hasError: false,
+      phsSuppressed: Boolean(data.phs_suppressed),
       agents: {
         total: Number(data.agents?.total ?? 0),
         available: Number(data.agents?.available ?? 0),

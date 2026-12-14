@@ -37,6 +37,8 @@ function CheckDetailRows({ entries, colSpan }) {
     );
   }
 
+  const showPhs = entries.some((e) => e.phsSuppressed !== undefined);
+
   return (
     <tr className="bg-surface-hover/40">
       <td colSpan={colSpan} className="p-0">
@@ -49,11 +51,17 @@ function CheckDetailRows({ entries, colSpan }) {
               <th className="text-right px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Active</th>
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Reason</th>
               <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">Cause</th>
+              {showPhs && (
+                <th className="text-left px-4 py-2 text-gray-500 uppercase tracking-wider font-display">PHS Scrub</th>
+              )}
             </tr>
           </thead>
           <tbody>
             {entries.map((e, i) => (
-              <tr key={`${e.state}-${i}`} className="border-b border-surface-border/30">
+              <tr
+                key={`${e.state}-${i}`}
+                className={`border-b border-surface-border/30 ${e.phsSuppressed ? "bg-accent-red/5" : ""}`}
+              >
                 <td className="px-4 py-2 font-semibold text-white">{e.state}</td>
                 <td className="px-4 py-2 text-gray-400 font-display">{e.phone}</td>
                 <td className="px-4 py-2 text-right">
@@ -64,6 +72,15 @@ function CheckDetailRows({ entries, colSpan }) {
                 </td>
                 <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.reason || "—"}</td>
                 <td className="px-4 py-2 text-gray-400 max-w-[140px] truncate">{e.cause || "—"}</td>
+                {showPhs && (
+                  <td className="px-4 py-2">
+                    {e.phsSuppressed ? (
+                      <span className="text-accent-red font-semibold">SCRUB</span>
+                    ) : (
+                      <span className="text-gray-600">Clear</span>
+                    )}
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
