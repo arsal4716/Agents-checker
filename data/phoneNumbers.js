@@ -162,34 +162,34 @@ const hciiNumbers = [
 ];
 
 // TopShelf (TS) — engagecloud.ai agentavailability API, not the
-// nextgeninsurancesolutionsinc.com family. States match TopShelf's real
-// Tag Routing Rules from CallGrid. Numbers are reused from the other
-// lists (TopShelf has no phone inventory of its own here) — NH and WV
-// only existed in prosNumbers.
+// nextgeninsurancesolutionsinc.com family. These are TopShelf's own
+// provisioned tracking numbers (confirmed by the client), replacing the
+// borrowed numbers previously used as a placeholder.
+// GA has no provisioned number yet — kept on its old borrowed number.
 const tsNumbers = [
-  { state: "AL", phone: "12562950000" },
-  { state: "AZ", phone: "15204060000" },
-  { state: "AR", phone: "14796310000" },
-  { state: "DE", phone: "13026550000" },
-  { state: "FL", phone: "13054950000" },
+  { state: "AL", phone: "12052377954" },
+  { state: "AZ", phone: "14802031673" },
+  { state: "AR", phone: "14797216809" },
+  { state: "DE", phone: "13029432926" },
+  { state: "FL", phone: "19045650811" },
   { state: "GA", phone: "17702220000" },
-  { state: "IN", phone: "15743030000" },
-  { state: "IA", phone: "13196620000" },
-  { state: "KS", phone: "17854250000" },
-  { state: "LA", phone: "13186080000" },
-  { state: "MI", phone: "13135760000" },
-  { state: "MS", phone: "16629130000" },
-  { state: "MO", phone: "16602510000" },
-  { state: "NH", phone: "16038820000" },
-  { state: "NC", phone: "18286870000" },
-  { state: "OH", phone: "14192030000" },
-  { state: "OK", phone: "15806700000" },
-  { state: "SC", phone: "18036650000" },
-  { state: "TN", phone: "16153880000" },
-  { state: "TX", phone: "14696610000" },
-  { state: "UT", phone: "18019640000" },
-  { state: "WV", phone: "13042520000" },
-  { state: "WI", phone: "12627860000" },
+  { state: "IN", phone: "12194071661" },
+  { state: "IA", phone: "13192882027" },
+  { state: "KS", phone: "16203058035" },
+  { state: "LA", phone: "13372106453" },
+  { state: "MI", phone: "13137251041" },
+  { state: "MS", phone: "12284478427" },
+  { state: "MO", phone: "14173213834" },
+  { state: "NH", phone: "16034267051" },
+  { state: "NC", phone: "18284062997" },
+  { state: "OH", phone: "12162782027" },
+  { state: "OK", phone: "14052235346" },
+  { state: "SC", phone: "18647843057" },
+  { state: "TN", phone: "14239254885" },
+  { state: "TX", phone: "18327560917" },
+  { state: "UT", phone: "13852128639" },
+  { state: "WV", phone: "16815796267" },
+  { state: "WI", phone: "12623284102" },
 ];
 
 // Totals phones for publisher combined view
